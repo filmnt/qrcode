@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code Generator</title>
+  <link rel="icon" type="image/gif" href="favicon.gif">
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #f0f4f8;
+      font-family: system-ui, sans-serif;
+    }
+    .container {
+      background: white;
+      padding: 2.5rem 2rem;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 420px;
+    }
+    h1 {
+      margin: 0 0 1.5rem;
+      font-size: 1.8rem;
+      color: #1e293b;
+      text-align: center;
+    }
+    input {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.1rem;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      box-sizing: border-box;
+      margin-bottom: 1.2rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+    button {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: white;
+      background: #2563eb;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    button:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Generate QR Code</h1>
+  <input type="text" id="urlInput" placeholder="https://filmnt.github.io" autofocus>
+  <button id="generateBtn" disabled>Generate QR Code</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+const urlInput = document.getElementById('urlInput');
+const generateBtn = document.getElementById('generateBtn');
+
+function isProbablyValidInput(str) {
+  return str.trim() !== '';
+}
+
+urlInput.addEventListener('input', () => {
+  generateBtn.disabled = !isProbablyValidInput(urlInput.value);
+});
+
+generateBtn.addEventListener('click', generateQRCode);
+
+urlInput.addEventListener('keypress', e => {
+  if (e.key === 'Enter' && !generateBtn.disabled) {
+    generateQRCode();
+  }
+});
+
+function generateQRCode() {
+  const text = urlInput.value.trim();
+
+  const qrcode = new QRCode(document.createElement("div"), {
+    text: text,
+    width: 500,
+    height: 500,
+    colorDark : "#000000",
+    colorLight : "#ffffff",
+    correctLevel : QRCode.CorrectLevel.H
+  });
+
+  const canvas = qrcode._el.querySelector("canvas");
+  const imgData = canvas.toDataURL('image/png');
+
+  const windowWidth = 540;
+  const windowHeight = 580;
+  const screenWidth = window.screen.width;
+  const screenHeight = window.screen.height;
+  const left = (screenWidth - windowWidth) / 2;
+  const top = (screenHeight - windowHeight) / 2;
+
+  const newWindow = window.open('', 'QRCodeWindow', `width=${windowWidth},height=${windowHeight},top=${top},left=${left}`);
+
+  newWindow.document.write(`
+    <html>
+      <head>
+        <link rel="icon" type="image/gif" href="favicon.gif">
+        <style>
+          html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: #f8fafc;
+          }
+          .container {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+          }
+          img {
+            width: 500px;
+            height: 500px;
+            cursor: pointer;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            margin: 0;
+          }
+          .text {
+            margin: 0;
+            padding: 0;
+            font-size: 26px;
+            font-weight: 500;
+            color: #334155;
+            letter-spacing: 1px;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="container" onclick="window.close()">
+          <img src="${imgData}">
+          <div class="text">🪴 𝐹𝑖𝑙𝑚𝑛𝑡</div>
+        </div>
+      </body>
+    </html>
+  `);
+  newWindow.document.close();
+}
+</script>
+
+</body>
+</html>
